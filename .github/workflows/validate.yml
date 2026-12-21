@@ -1,0 +1,65 @@
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validate XML, TOML, scripts, and Fedora 45 packages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install local validators
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxml2-utils python3-yaml
+
+      - name: Run local validation script
+        run: bash scripts/validate.sh
+
+      - name: Validate KIWI XML and verify Fedora 45 + Terra 45 packages
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/workspace:ro" \
+            registry.fedoraproject.org/fedora:45 \
+            bash -euo pipefail -c '
+              dnf5 install -y --setopt=install_weak_deps=False \
+                kiwi-cli \
+                python3 \
+                --repofrompath=terra,https://repos.fyralabs.com/terra45 \
+                --setopt=terra.gpgcheck=0 \
+                terra-release terra-gpg-keys
+
+              echo "==> Validating kiwi/config.xml with Fedora 45 kiwi-cli"
+              python3 -c "from kiwi.xml_description import XMLDescription; d = XMLDescription(\"/workspace/kiwi/config.xml\"); d.load(); print(\"KIWI XML validated OK\")"
+
+              python3 - /workspace/kiwi/config.xml << "PY"
+          import subprocess, sys, xml.etree.ElementTree as ET
+
+          tree = ET.parse(sys.argv[1])
+          root = tree.getroot()
+          pkgs = sorted({
+              el.attrib["name"]
+              for el in root.findall("./packages/package")
+              if el.attrib.get("arch", "x86_64") == "x86_64"
+          })
+          print(f"Checking {len(pkgs)} packages against Fedora 45 + Terra 45...")
+          cmd = [
+              "dnf5", "repoquery", "--quiet",
+              "--arch=x86_64", "--arch=noarch",
+              "--qf=%{name}\n",
+              *pkgs,
+          ]
+          out = subprocess.check_output(cmd, text=True)
+          found = set(out.splitlines())
+          missing = [p for p in pkgs if p not in found]
+          if missing:
+              print("UNRESOLVED PACKAGES:", missing, file=sys.stderr)
+              raise SystemExit(1)
+          print(f"All {len(pkgs)} packages resolved successfully.")
+          PY
+            '

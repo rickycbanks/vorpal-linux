@@ -1,0 +1,11 @@
+[session]
+default = "Umbriel"
+
+[user]
+default = "liveuser"
+
+[appearance]
+scheme = "Noctalia"
+theme_mode = "dark"
+power_buttons_position = "bottom-right"
+scheme_selector_position = "top-right"

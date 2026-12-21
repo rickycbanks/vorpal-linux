@@ -1,0 +1,16 @@
+# Build outputs
+build/
+output/
+*.iso
+*.iso.sha256
+*.img
+*.qcow2
+
+# Python
+__pycache__/
+*.py[cod]
+
+# OS / editor
+.DS_Store
+*.swp
+*~

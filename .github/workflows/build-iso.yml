@@ -1,0 +1,183 @@
+name: Build Live ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: "Publish the built ISO as a GitHub Release"
+        type: boolean
+        default: false
+      release_tag:
+        description: "Release tag (required if create_release is true, e.g. v0.1.0-alpha.1)"
+        type: string
+        default: ""
+  push:
+    branches: [main]
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-iso:
+    name: Build Fedora 45 Live ISO (KIWI NG)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Free runner disk space
+        run: |
+          df -h
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /usr/local/lib/android \
+            /opt/hostedtoolcache/CodeQL \
+            /usr/share/swift \
+            /usr/local/share/boost
+          docker system prune -af || true
+          df -h
+
+      - name: Determine version and ISO filename
+        id: meta
+        run: |
+          XML_VER="$(python3 -c 'import xml.etree.ElementTree as ET; print(ET.parse("kiwi/config.xml").find("./preferences/version").text)')"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME}"
+          elif [[ -n "${{ inputs.release_tag }}" ]]; then
+            VERSION="${{ inputs.release_tag }}"
+          else
+            VERSION="${XML_VER}-${GITHUB_SHA::7}"
+          fi
+          echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
+          echo "iso_name=vorpal-live-45-x86_64-${VERSION}.iso" >> "${GITHUB_OUTPUT}"
+
+      - name: Build Live ISO with KIWI NG inside Fedora 45 container
+        run: |
+          mkdir -p "${{ github.workspace }}/output"
+          docker run --rm --privileged \
+            -v /dev:/dev \
+            -v "${{ github.workspace }}:/workspace:Z" \
+            -w /workspace \
+            registry.fedoraproject.org/fedora:45 \
+            bash -euo pipefail -c '
+              dnf5 install -y --setopt=install_weak_deps=False \
+                kiwi-cli \
+                kiwi-systemdeps-core \
+                kiwi-systemdeps-iso-media \
+                kiwi-systemdeps-bootloaders \
+                kiwi-systemdeps-filesystems \
+                erofs-utils \
+                squashfs-tools \
+                xorriso \
+                isomd5sum \
+                distribution-gpg-keys \
+                dosfstools \
+                mtools \
+                grub2-tools \
+                grub2-tools-extra
+
+              rm -rf /workspace/output/*
+              kiwi-ng --debug --color-output --type=iso system build \
+                --description /workspace/kiwi \
+                --target-dir /workspace/output
+            '
+
+      - name: Package ISO and checksum
+        id: artifact
+        run: |
+          cd "${{ github.workspace }}/output"
+          RAW_ISO="$(find . -maxdepth 1 -type f -name '*.iso' | head -n 1)"
+          if [[ -z "${RAW_ISO}" ]]; then
+            echo "ERROR: No ISO file produced in output/" >&2
+            ls -la
+            exit 1
+          fi
+          ISO_NAME="${{ steps.meta.outputs.iso_name }}"
+          mv "${RAW_ISO}" "${ISO_NAME}"
+          sha256sum "${ISO_NAME}" > "${ISO_NAME}.sha256"
+
+          SIZE_BYTES="$(stat -c%s "${ISO_NAME}")"
+          SIZE_MIB="$((SIZE_BYTES / 1024 / 1024))"
+          echo "Built ${ISO_NAME}: ${SIZE_BYTES} bytes (${SIZE_MIB} MiB)"
+          echo "size_bytes=${SIZE_BYTES}" >> "${GITHUB_OUTPUT}"
+          echo "size_mib=${SIZE_MIB}" >> "${GITHUB_OUTPUT}"
+          cat "${ISO_NAME}.sha256"
+          ls -lh "${ISO_NAME}" "${ISO_NAME}.sha256"
+
+      - name: Check GitHub Release 2 GiB asset limit
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.create_release
+        run: |
+          SIZE_BYTES="${{ steps.artifact.outputs.size_bytes }}"
+          LIMIT_BYTES="2147483648"
+          if (( SIZE_BYTES >= LIMIT_BYTES )); then
+            echo "ERROR: ISO (${SIZE_BYTES} bytes) exceeds GitHub Release 2 GiB limit (${LIMIT_BYTES} bytes)." >&2
+            exit 1
+          fi
+          echo "OK: ISO size (${SIZE_BYTES} bytes) is under the 2 GiB GitHub Release limit."
+
+      - name: Upload ISO workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.iso_name }}
+          path: |
+            output/${{ steps.meta.outputs.iso_name }}
+            output/${{ steps.meta.outputs.iso_name }}.sha256
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.create_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ -n "${{ inputs.release_tag }}" ]]; then
+            TAG="${{ inputs.release_tag }}"
+          fi
+          ISO_NAME="${{ steps.meta.outputs.iso_name }}"
+          SIZE_MIB="${{ steps.artifact.outputs.size_mib }}"
+
+          NOTES_FILE="$(mktemp)"
+          cat > "${NOTES_FILE}" << EOF
+          ## Vorpal Linux 45 Live ISO (${TAG})
+
+          Built on **Fedora 45** (\`x86_64\`) with the **Noctalia** Wayland stack:
+          - **Noctalia Greeter** (\`greetd\`)
+          - **Umbriel** Wayland compositor
+          - **Noctalia Shell**
+          - **Luciole** file manager
+          - **Kitty** terminal & **Chromium** browser
+
+          ### Live Credentials
+          - **Username:** \`liveuser\`
+          - **Password:** \`liveuser\` (passwordless \`sudo\` enabled)
+
+          ### Quick Start
+          - Verify checksum: \`sha256sum -c ${ISO_NAME}.sha256\`
+          - Boot in QEMU: \`./scripts/test-qemu.sh ${ISO_NAME}\`
+          - ISO size: **${SIZE_MIB} MiB** (live-only MVP, no installer yet)
+
+          ### Default Keybinds (Umbriel)
+          - \`Mod\` — Toggle Noctalia launcher
+          - \`Mod+Return\` — Open Kitty terminal
+          - \`Mod+E\` — Open Luciole file manager
+          - \`Mod+B\` — Open Chromium browser
+          - \`Mod+Q\` — Close focused window
+          - \`Mod+O\` — Toggle overview
+          - \`Mod+Escape\` — Quit session
+          EOF
+
+          PRERELEASE_FLAG=()
+          if [[ "${TAG}" == *alpha* || "${TAG}" == *beta* || "${TAG}" == *rc* || "${TAG}" == *mvp* ]]; then
+            PRERELEASE_FLAG+=(--prerelease)
+          fi
+
+          gh release create "${TAG}" \
+            "output/${ISO_NAME}" \
+            "output/${ISO_NAME}.sha256" \
+            --title "Vorpal Linux ${TAG}" \
+            --notes-file "${NOTES_FILE}" \
+            "${PRERELEASE_FLAG[@]}"

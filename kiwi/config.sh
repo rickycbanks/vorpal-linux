@@ -48,11 +48,13 @@ chown -R liveuser:liveuser /home/liveuser
 chmod 0440 /etc/sudoers.d/liveuser
 
 #======================================
-# Ensure greeter user owns Noctalia Greeter state
+# Ensure greetd user owns Noctalia Greeter state
 #--------------------------------------
-if id -u greeter >/dev/null 2>&1; then
+if id -u greetd >/dev/null 2>&1; then
 	mkdir -p /var/lib/noctalia-greeter
-	chown -R greeter:greeter /var/lib/noctalia-greeter
+	chown -R greetd:greetd /var/lib/noctalia-greeter
+	chmod 0750 /var/lib/noctalia-greeter
+	chmod 0644 /var/lib/noctalia-greeter/greeter.toml
 fi
 
 #======================================

@@ -74,8 +74,6 @@ default_extent_fraction = 0.5
 "Mod+Minus" = "window-modify-primary-extent -0.02"
 "Mod+Equal" = "window-modify-primary-extent +0.02"
 "Mod+O" = { action = "overview-toggle", repeat = false }
-"Alt+Tab" = "window-switcher-hold"
-"Alt+Shift+Tab" = "window-switcher-hold reverse"
 
 # Workspaces
 "Mod+1" = "workspace-switch --index 1"

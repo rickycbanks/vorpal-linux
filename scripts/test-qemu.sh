@@ -34,11 +34,11 @@ QEMU_ARGS=(
     -cdrom "${ISO_PATH}"
     -boot d
     -device virtio-vga-gl
-    -display gtk,gl=on
-    -audiodev pa,id=snd0
+    -display "gtk,gl=on"
+    -audiodev "pa,id=snd0"
     -device ich9-intel-hda
-    -device hda-duplex,audiodev=snd0
-    -nic user,model=virtio-net-pci
+    -device "hda-duplex,audiodev=snd0"
+    -nic "user,model=virtio-net-pci"
 )
 
 if [[ -n "${OVMF_CODE}" ]]; then

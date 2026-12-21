@@ -81,7 +81,7 @@ jobs:
                 grub2-tools-extra
 
               rm -rf /workspace/output/*
-              kiwi-ng --debug --color-output --type=iso system build \
+              kiwi-ng --debug --type=iso system build \
                 --description /workspace/kiwi \
                 --target-dir /workspace/output
             '

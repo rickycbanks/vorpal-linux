@@ -51,7 +51,7 @@
 		<package name="filesystem"/>
 		<package name="fedora-release"/>
 		<package name="fedora-release-common"/>
-		<package name="glibc-minimal-langpack"/>
+		<package name="glibc-langpack-en"/>
 		<package name="grubby"/>
 	</packages>
 

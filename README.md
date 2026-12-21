@@ -52,6 +52,11 @@ bash scripts/validate.sh
 bash scripts/test-qemu.sh path/to/vorpal-live-45-x86_64-*.iso
 ```
 
+### USB / Ventoy Note
+
+- When booting via **Ventoy**, use **Ventoy 1.1.18 or newer** (older versions hit Fedora 43–45 `dracut-111` hook incompatibilities such as `modprobe: FATAL: Module auto not found`).
+- If you hit issues with an older Ventoy build, switch to **GRUB2 mode** in Ventoy or write the ISO directly with `dd` / Fedora Media Writer.
+
 ## CI & Releases
 
 - [validate.yml](.github/workflows/validate.yml) validates `kiwi/config.xml`, TOML configs, shell scripts, and verifies every declared package resolves against Fedora 45 + Terra 45.

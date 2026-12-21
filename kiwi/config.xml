@@ -8,7 +8,7 @@
 	</description>
 
 	<preferences>
-		<version>45.0.1</version>
+		<version>45.0.2</version>
 		<packagemanager>dnf5</packagemanager>
 		<locale>en_US</locale>
 		<keytable>us</keytable>
@@ -28,7 +28,7 @@
 			firmware="uefi"
 			efiparttable="gpt"
 			efifatimagesize="30"
-			kernelcmdline="quiet"
+			kernelcmdline="quiet rd.driver.pre=isofs,erofs,overlay,loop,dm_mod"
 			fscreateoptions="-Efragments -C 1048576">
 			<bootloader name="grub2"
 				grub_template="grub-x86.cfg.iso-template"

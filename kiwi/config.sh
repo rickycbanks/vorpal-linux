@@ -14,7 +14,7 @@ echo "Configure image: [${kiwi_iname}]-[${kiwi_profiles}]..."
 # Clear machine-specific state
 #--------------------------------------
 rm -f /etc/machine-id
-echo 'uninitialized' > /etc/machine-id
+: > /etc/machine-id
 rm -f /var/lib/systemd/random-seed
 
 #======================================
@@ -85,7 +85,7 @@ fi
 # Pre-label modified paths for read-only live filesystem
 #--------------------------------------
 if command -v restorecon >/dev/null 2>&1; then
-	restorecon -Rv /etc/greetd /etc/skel /etc/sudoers.d/liveuser /var/lib/noctalia-greeter /home/liveuser || true
+	restorecon -Rv /etc/greetd /etc/skel /etc/sudoers.d/liveuser /etc/systemd/system-preset /etc/dracut.conf.d /var/lib/noctalia-greeter /home/liveuser || true
 fi
 
 exit 0

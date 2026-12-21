@@ -12,18 +12,42 @@ if [[ -z "${ISO_PATH}" || ! -f "${ISO_PATH}" ]]; then
 fi
 
 OVMF_CODE=""
-for candidate in \
-    /usr/share/edk2/x64/OVMF_CODE.4m.fd \
-    /usr/share/edk2/x64/OVMF.4m.fd \
-    /usr/share/edk2-ovmf/x64/OVMF_CODE.4m.fd \
-    /usr/share/edk2-ovmf/x64/OVMF_CODE.fd \
-    /usr/share/OVMF/OVMF_CODE_4M.fd \
-    /usr/share/OVMF/OVMF_CODE.fd; do
-    if [[ -f "${candidate}" ]]; then
-        OVMF_CODE="${candidate}"
+OVMF_VARS=""
+for pair in \
+    "/usr/share/edk2/x64/OVMF_CODE.4m.fd:/usr/share/edk2/x64/OVMF_VARS.4m.fd" \
+    "/usr/share/edk2-ovmf/x64/OVMF_CODE.4m.fd:/usr/share/edk2-ovmf/x64/OVMF_VARS.4m.fd" \
+    "/usr/share/edk2-ovmf/x64/OVMF_CODE.fd:/usr/share/edk2-ovmf/x64/OVMF_VARS.fd" \
+    "/usr/share/OVMF/OVMF_CODE_4M.fd:/usr/share/OVMF/OVMF_VARS_4M.fd" \
+    "/usr/share/OVMF/OVMF_CODE.fd:/usr/share/OVMF/OVMF_VARS.fd"; do
+    code="${pair%%:*}"
+    vars="${pair#*:}"
+    if [[ -f "${code}" && -f "${vars}" ]]; then
+        OVMF_CODE="${code}"
+        OVMF_VARS="${vars}"
         break
     fi
 done
+
+OVMF_COMBINED=""
+if [[ -z "${OVMF_CODE}" ]]; then
+    for candidate in \
+        /usr/share/edk2/x64/OVMF.4m.fd \
+        /usr/share/edk2-ovmf/x64/OVMF.4m.fd \
+        /usr/share/OVMF/OVMF.fd; do
+        if [[ -f "${candidate}" ]]; then
+            OVMF_COMBINED="${candidate}"
+            break
+        fi
+    done
+fi
+
+TMP_VARS=""
+cleanup() {
+    if [[ -n "${TMP_VARS}" && -f "${TMP_VARS}" ]]; then
+        rm -f "${TMP_VARS}"
+    fi
+}
+trap cleanup EXIT
 
 QEMU_ARGS=(
     -enable-kvm
@@ -42,10 +66,18 @@ QEMU_ARGS=(
 )
 
 if [[ -n "${OVMF_CODE}" ]]; then
-    echo "Using UEFI firmware: ${OVMF_CODE}"
-    QEMU_ARGS+=( -drive "if=pflash,format=raw,readonly=on,file=${OVMF_CODE}" )
+    TMP_VARS="$(mktemp --suffix=.fd)"
+    cp "${OVMF_VARS}" "${TMP_VARS}"
+    echo "Using UEFI firmware: ${OVMF_CODE} (vars copy: ${TMP_VARS})"
+    QEMU_ARGS+=(
+        -drive "if=pflash,format=raw,readonly=on,file=${OVMF_CODE}"
+        -drive "if=pflash,format=raw,file=${TMP_VARS}"
+    )
+elif [[ -n "${OVMF_COMBINED}" ]]; then
+    echo "Using UEFI firmware: ${OVMF_COMBINED}"
+    QEMU_ARGS+=( -drive "if=pflash,format=raw,readonly=on,file=${OVMF_COMBINED}" )
 else
     echo "Warning: OVMF firmware not found; attempting legacy BIOS boot." >&2
 fi
 
-exec qemu-system-x86_64 "${QEMU_ARGS[@]}"
+qemu-system-x86_64 "${QEMU_ARGS[@]}"

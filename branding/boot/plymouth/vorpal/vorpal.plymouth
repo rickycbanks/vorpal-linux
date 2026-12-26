@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Vorpal Linux
+Description=Vorpal Linux earthy dark boot splash (Fedora + Umbriel + Noctalia)
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/vorpal
+ScriptFile=/usr/share/plymouth/themes/vorpal/vorpal.script

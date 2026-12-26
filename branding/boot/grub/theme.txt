@@ -1,0 +1,31 @@
+# Vorpal Linux GRUB2 Theme
+title-text: ""
+desktop-image: "background.png"
+desktop-color: "#000000"
+terminal-font: "DejaVu Sans Mono Regular 14"
+
++ boot_menu {
+  left = 20%
+  top = 30%
+  width = 60%
+  height = 42%
+  item_font = "DejaVu Sans Regular 16"
+  item_color = "#C5C0B5"
+  selected_item_color = "#F5EFE4"
+  item_height = 36
+  item_padding = 8
+  item_spacing = 6
+  scrollbar = true
+  scrollbar_width = 8
+}
+
++ label {
+  id = "__timeout__"
+  left = 0
+  top = 84%
+  width = 100%
+  align = "center"
+  text = "Booting Vorpal Linux in %d seconds..."
+  color = "#E06024"
+  font = "DejaVu Sans Regular 14"
+}

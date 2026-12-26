@@ -4,11 +4,11 @@
 	<description type="system">
 		<author>Vorpal Linux Contributors</author>
 		<contact>https://github.com/rickycbanks/vorpal-linux</contact>
-		<specification>Vorpal Linux 45 Live ISO (Fedora 45 + Noctalia Wayland stack)</specification>
+		<specification>Vorpal Linux 0.0.1 (Slithy Toves) Live ISO — Fedora 45 + Noctalia Wayland stack</specification>
 	</description>
 
 	<preferences>
-		<version>45.0.3</version>
+		<version>0.0.1</version>
 		<packagemanager>dnf5</packagemanager>
 		<locale>en_US</locale>
 		<keytable>us</keytable>
@@ -18,8 +18,8 @@
 		<rpm-check-signatures>false</rpm-check-signatures>
 		<type image="iso"
 			publisher="Vorpal Linux"
-			volid="Vorpal-Live-45-x86_64"
-			application_id="Vorpal_Linux_45"
+			volid="Vorpal-Live-0.0.1-x86_64"
+			application_id="Vorpal_Linux_0.0.1"
 			primary="true"
 			flags="dmsquash"
 			filesystem="erofs"
@@ -28,7 +28,7 @@
 			firmware="uefi"
 			efiparttable="gpt"
 			efifatimagesize="30"
-			kernelcmdline="quiet rd.driver.pre=isofs,erofs,overlay,loop,dm_mod"
+			kernelcmdline="rhgb quiet rd.plymouth=1 plymouth.enable=1 rd.driver.pre=isofs,erofs,overlay,loop,dm_mod"
 			fscreateoptions="-Efragments -C 1048576">
 			<bootloader name="grub2"
 				grub_template="grub-x86.cfg.iso-template"
@@ -37,14 +37,31 @@
 		</type>
 	</preferences>
 
+	<!-- Official Fedora 45 repositories -->
 	<repository type="rpm-md" alias="fedora" sourcetype="metalink">
 		<source path="https://mirrors.fedoraproject.org/metalink?repo=fedora-45&amp;arch=x86_64"/>
 	</repository>
 	<repository type="rpm-md" alias="fedora-updates" sourcetype="metalink">
 		<source path="https://mirrors.fedoraproject.org/metalink?repo=updates-released-f45&amp;arch=x86_64"/>
 	</repository>
+
+	<!-- Terra 45 (Noctalia stack, topgrade, community tools) -->
 	<repository type="rpm-md" alias="terra">
 		<source path="https://repos.fyralabs.com/terra45"/>
+	</repository>
+
+	<!-- RPM Fusion Free & Non-Free (codecs, hardware media) -->
+	<repository type="rpm-md" alias="rpmfusion-free" sourcetype="metalink">
+		<source path="https://mirrors.rpmfusion.org/metalink?repo=free-fedora-45&amp;arch=x86_64"/>
+	</repository>
+	<repository type="rpm-md" alias="rpmfusion-free-updates" sourcetype="metalink">
+		<source path="https://mirrors.rpmfusion.org/metalink?repo=free-fedora-updates-released-45&amp;arch=x86_64"/>
+	</repository>
+	<repository type="rpm-md" alias="rpmfusion-nonfree" sourcetype="metalink">
+		<source path="https://mirrors.rpmfusion.org/metalink?repo=nonfree-fedora-45&amp;arch=x86_64"/>
+	</repository>
+	<repository type="rpm-md" alias="rpmfusion-nonfree-updates" sourcetype="metalink">
+		<source path="https://mirrors.rpmfusion.org/metalink?repo=nonfree-fedora-updates-released-45&amp;arch=x86_64"/>
 	</repository>
 
 	<packages type="bootstrap">
@@ -89,12 +106,17 @@
 		<package name="which"/>
 		<package name="tar"/>
 		<package name="gzip"/>
+		<package name="zstd"/>
+		<package name="unzip"/>
+		<package name="7zip"/>
 		<package name="bash"/>
 		<package name="bash-completion"/>
 		<package name="sudo"/>
 		<package name="polkit"/>
+		<package name="authselect"/>
 		<package name="ca-certificates"/>
 		<package name="policycoreutils"/>
+		<package name="policycoreutils-python-utils"/>
 		<package name="selinux-policy-targeted"/>
 		<package name="kernel-core"/>
 		<package name="grub2-efi-x64" arch="x86_64"/>
@@ -104,15 +126,49 @@
 		<package name="shim-x64" arch="x86_64"/>
 		<package name="linux-firmware"/>
 		<package name="iwlwifi-mvm-firmware"/>
+		<package name="livesys-scripts"/>
 
-		<!-- Terra repository config on the live system -->
+		<!-- Boot splash (Plymouth) -->
+		<package name="plymouth"/>
+		<package name="plymouth-plugin-script"/>
+		<package name="plymouth-system-theme"/>
+
+		<!-- Repository release configs on live & installed systems -->
 		<package name="terra-release"/>
 		<package name="terra-gpg-keys"/>
+		<package name="rpmfusion-free-release"/>
+		<package name="rpmfusion-nonfree-release"/>
+		<package name="rpmfusion-free-appstream-data"/>
+		<package name="rpmfusion-nonfree-appstream-data"/>
 
-		<!-- Networking -->
+		<!-- Package management & updates -->
+		<package name="flatpak"/>
+		<package name="cosmic-store"/>
+		<package name="PackageKit"/>
+		<package name="PackageKit-glib"/>
+		<package name="PackageKit-backend-dnf5"/>
+		<package name="topgrade"/>
+
+		<!-- Security, firewall, keyring & biometrics -->
+		<package name="firewalld"/>
+		<package name="chrony"/>
+		<package name="oo7-daemon"/>
+		<package name="oo7-portal"/>
+		<package name="pam_oo7"/>
+		<package name="fprintd"/>
+		<package name="fprintd-pam"/>
+
+		<!-- Installer (Anaconda WebUI — fallback to Readymade if ISO >= 2 GiB) -->
+		<package name="anaconda-live"/>
+		<package name="anaconda-webui"/>
+		<package name="cockpit-bridge"/>
+
+		<!-- Networking, Bluetooth & firmware -->
 		<package name="NetworkManager"/>
 		<package name="NetworkManager-wifi"/>
 		<package name="wpa_supplicant"/>
+		<package name="bluez"/>
+		<package name="fwupd"/>
 		<package name="iproute"/>
 		<package name="curl"/>
 
@@ -120,16 +176,23 @@
 		<package name="mesa-filesystem"/>
 		<package name="mesa-dri-drivers"/>
 		<package name="mesa-vulkan-drivers"/>
+		<package name="mesa-va-drivers-freeworld"/>
 		<package name="xorg-x11-server-Xwayland"/>
 		<package name="xdg-desktop-portal"/>
 		<package name="xdg-desktop-portal-gtk"/>
 		<package name="xdg-desktop-portal-umbriel"/>
 
-		<!-- Audio -->
+		<!-- Audio & multimedia codecs (RPM Fusion full codecs) -->
 		<package name="pipewire"/>
 		<package name="pipewire-pulseaudio"/>
 		<package name="pipewire-alsa"/>
 		<package name="wireplumber"/>
+		<package name="ffmpeg"/>
+		<package name="gstreamer1-plugins-good"/>
+		<package name="gstreamer1-plugins-bad-free"/>
+		<package name="gstreamer1-plugins-bad-freeworld"/>
+		<package name="gstreamer1-plugins-ugly"/>
+		<package name="gstreamer1-plugin-libav"/>
 
 		<!-- Noctalia Wayland Stack -->
 		<package name="greetd"/>
@@ -144,26 +207,34 @@
 		<package name="gvfs-mtp"/>
 		<package name="gvfs-fuse"/>
 
-		<!-- Desktop utilities & fonts -->
+		<!-- Containers & desktop utilities -->
+		<package name="podman"/>
+		<package name="distrobox"/>
 		<package name="kitty"/>
 		<package name="chromium"/>
 		<package name="wl-clipboard"/>
 		<package name="libnotify"/>
 		<package name="playerctl"/>
 		<package name="brightnessctl"/>
+		<package name="fastfetch"/>
+		<package name="gtk-update-icon-cache"/>
 		<package name="adwaita-icon-theme"/>
 		<package name="google-noto-sans-fonts"/>
 		<package name="dejavu-sans-fonts"/>
 		<package name="dejavu-sans-mono-fonts"/>
 		<package name="liberation-sans-fonts"/>
+		<package name="jetbrains-mono-fonts"/>
+		<package name="rsms-inter-fonts"/>
 
 		<!-- Basic CLI helpers -->
 		<package name="less"/>
 		<package name="nano"/>
+		<package name="jq"/>
 		<package name="pciutils"/>
 		<package name="usbutils"/>
 
-		<!-- Keep image lean -->
+		<!-- Keep image lean & avoid RPM Fusion ffmpeg conflict -->
+		<ignore name="ffmpeg-free"/>
 		<ignore name="kernel-*debug*"/>
 		<ignore name="qemu-user-static"/>
 	</packages>

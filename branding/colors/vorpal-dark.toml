@@ -1,0 +1,38 @@
+# Vorpal Linux — Dark Mode Palette (TOML)
+[meta]
+name = "Vorpal Dark"
+codename = "Slithy Toves"
+
+[colors.primary]
+background = "#141E16"
+foreground = "#F5EFE4"
+
+[colors.ui]
+base = "#0E1510"
+surface = "#141E16"
+elevated = "#1C291E"
+border = "#4A301E"
+border_focused = "#E06024"
+accent_primary = "#1E4620"
+accent_highlight = "#728A52"
+accent_action = "#E06024"
+
+[colors.terminal.normal]
+black   = "#141E16"
+red     = "#C94A38"
+green   = "#728A52"
+yellow  = "#E08E24"
+blue    = "#4A6B5D"
+magenta = "#8C5A4B"
+cyan    = "#5A8A73"
+white   = "#F5EFE4"
+
+[colors.terminal.bright]
+black   = "#344437"
+red     = "#E06024"
+green   = "#8FA86C"
+yellow  = "#F0A842"
+blue    = "#658C7B"
+magenta = "#A87262"
+cyan    = "#74A890"
+white   = "#FFFFFF"

@@ -1,0 +1,39 @@
+{
+  "name": "Vorpal Linux",
+  "dark": {
+    "mPrimary": "#728A52",
+    "mOnPrimary": "#141E16",
+    "mSecondary": "#4A301E",
+    "mOnSecondary": "#F5EFE4",
+    "mTertiary": "#E06024",
+    "mOnTertiary": "#141E16",
+    "mError": "#C94A38",
+    "mOnError": "#F5EFE4",
+    "mSurface": "#141E16",
+    "mOnSurface": "#F5EFE4",
+    "mSurfaceVariant": "#1C291E",
+    "mOnSurfaceVariant": "#C5C0B5",
+    "mOutline": "#4A301E",
+    "mShadow": "#000000",
+    "mHover": "#1E4620",
+    "mOnHover": "#F5EFE4"
+  },
+  "light": {
+    "mPrimary": "#1E4620",
+    "mOnPrimary": "#F5EFE4",
+    "mSecondary": "#4A301E",
+    "mOnSecondary": "#F5EFE4",
+    "mTertiary": "#E06024",
+    "mOnTertiary": "#FFFFFF",
+    "mError": "#B5382A",
+    "mOnError": "#FFFFFF",
+    "mSurface": "#F5EFE4",
+    "mOnSurface": "#141E16",
+    "mSurfaceVariant": "#EAE1D2",
+    "mOnSurfaceVariant": "#4A301E",
+    "mOutline": "#C9B9A6",
+    "mShadow": "#141E16",
+    "mHover": "#728A52",
+    "mOnHover": "#141E16"
+  }
+}

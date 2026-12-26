@@ -1,0 +1,8 @@
+#%PAM-1.0
+# Vorpal Linux sudo PAM configuration
+# Fingerprint with quick timeout (skips immediately if no finger enrolled) + password fallback.
+auth       sufficient   pam_fprintd.so max-tries=2 timeout=5
+auth       include      system-auth
+account    include      system-auth
+password   include      system-auth
+session    include      system-auth

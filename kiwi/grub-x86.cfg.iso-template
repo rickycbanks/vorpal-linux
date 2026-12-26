@@ -1,4 +1,4 @@
-# GRUB2 template for Vorpal Linux Live ISO (based on Fedora KIWI template)
+# GRUB2 template for Vorpal Linux 0.0.1 (Slithy Toves) Live ISO
 
 set default="0"
 
@@ -32,16 +32,16 @@ set timeout_style=${boot_timeout_style}
 
 search ${search_params}
 
-menuentry "Start ${title}" --class fedora --class gnu-linux --class gnu --class os {
+menuentry "Start Vorpal Linux 0.0.1 (Slithy Toves)" --class vorpal --class fedora --class gnu-linux --class gnu --class os {
 	linux ($$root)${bootpath}/${kernel_file} ${boot_options}
 	initrd ($$root)${bootpath}/${initrd_file}
 }
-menuentry "Test this media & start ${title}" --class fedora --class gnu-linux --class gnu --class os {
+menuentry "Test this media & start Vorpal Linux 0.0.1" --class vorpal --class fedora --class gnu-linux --class gnu --class os {
 	linux ($$root)${bootpath}/${kernel_file} ${boot_options} rd.live.check
 	initrd ($$root)${bootpath}/${initrd_file}
 }
 submenu "Troubleshooting -->" {
-	menuentry "Start ${title} in basic graphics mode" --class fedora --class gnu-linux --class gnu --class os {
+	menuentry "Start Vorpal Linux 0.0.1 in basic graphics mode" --class vorpal --class fedora --class gnu-linux --class gnu --class os {
 		linux ($$root)${bootpath}/${kernel_file} ${boot_options} $${basicgfx}
 		initrd ($$root)${bootpath}/${initrd_file}
 	}

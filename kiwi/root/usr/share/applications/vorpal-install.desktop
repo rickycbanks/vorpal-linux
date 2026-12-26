@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Install Vorpal Linux
+Comment=Install Vorpal Linux 0.0.1 (Slithy Toves) to disk
+Exec=/usr/bin/liveinst
+Icon=vorpal-linux
+Terminal=false
+Type=Application
+Categories=System;Utility;
+Keywords=install;installer;setup;anaconda;
+StartupNotify=true

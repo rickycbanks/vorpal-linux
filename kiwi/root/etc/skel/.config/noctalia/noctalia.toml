@@ -1,0 +1,20 @@
+# Vorpal Linux default Noctalia Shell configuration
+# Color scheme file is installed at ~/.config/noctalia/colorschemes/Vorpal.json
+
+[theme]
+mode = "dark"
+shell_mode = "follow"
+source = "custom"
+custom_palette = "Vorpal"
+sync_color_scheme = true
+
+[shell]
+polkit_agent = true
+polkit_colorize_icons = false
+
+[wallpaper]
+directory = "/usr/share/backgrounds/vorpal"
+fill_mode = "crop"
+
+[wallpaper.default]
+path = "/usr/share/backgrounds/vorpal/vorpal-jabberwocky-dark-4k.png"

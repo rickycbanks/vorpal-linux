@@ -1,0 +1,13 @@
+[Unit]
+Description=Register Flathub remote for Vorpal Linux
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=!/var/lib/vorpal/flathub-configured
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/vorpal-flathub-setup
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

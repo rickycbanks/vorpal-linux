@@ -6,6 +6,19 @@ output/
 *.img
 *.qcow2
 
+# Staged assets (copied from branding/ and toolbox/ by scripts/stage-assets.sh)
+kiwi/root/usr/lib/vorpal-os-release
+kiwi/root/usr/share/icons/hicolor/
+kiwi/root/usr/share/pixmaps/
+kiwi/root/usr/share/backgrounds/vorpal/
+kiwi/root/usr/share/gnome-background-properties/
+kiwi/root/usr/share/plymouth/themes/vorpal/
+kiwi/root/boot/grub2/themes/vorpal/
+kiwi/root/etc/skel/.config/noctalia/colorschemes/
+kiwi/root/usr/local/lib/vorpal-toolbox/
+kiwi/root/usr/local/bin/vorpal-toolbox
+kiwi/root/usr/local/bin/vorpal
+
 # Python
 __pycache__/
 *.py[cod]

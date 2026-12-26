@@ -1,3 +1,6 @@
+# Vorpal Linux Noctalia Greeter configuration
+# Note: The live-to-installed post-install script removes [user].default = "liveuser".
+
 [session]
 default = "Umbriel"
 
@@ -5,7 +8,31 @@ default = "Umbriel"
 default = "liveuser"
 
 [appearance]
-scheme = "Noctalia"
 theme_mode = "dark"
+font_family = "Inter"
 power_buttons_position = "bottom-right"
 scheme_selector_position = "top-right"
+
+[appearance.palette]
+primary = "#728A52"
+on_primary = "#141E16"
+secondary = "#4A301E"
+on_secondary = "#F5EFE4"
+tertiary = "#E06024"
+on_tertiary = "#141E16"
+error = "#C94A38"
+on_error = "#F5EFE4"
+surface = "#141E16"
+on_surface = "#F5EFE4"
+surface_variant = "#1C291E"
+on_surface_variant = "#C5C0B5"
+outline = "#4A301E"
+shadow = "#000000"
+hover = "#1E4620"
+on_hover = "#F5EFE4"
+
+[appearance.wallpaper]
+path = "/usr/share/backgrounds/vorpal/vorpal-jabberwocky-dark-4k.png"
+fill_mode = "crop"
+blur = 0.0
+tint = 0.0

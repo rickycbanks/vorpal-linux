@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<wallpapers>
+  <wallpaper deleted="false">
+    <name>Vorpal Linux - Jabberwocky (4K)</name>
+    <filename>/usr/share/backgrounds/vorpal/vorpal-jabberwocky-light-4k.png</filename>
+    <filename-dark>/usr/share/backgrounds/vorpal/vorpal-jabberwocky-dark-4k.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#141E16</pcolor>
+    <scolor>#000000</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Vorpal Linux - Jabberwocky (1440p)</name>
+    <filename>/usr/share/backgrounds/vorpal/vorpal-jabberwocky-light-1440p.png</filename>
+    <filename-dark>/usr/share/backgrounds/vorpal/vorpal-jabberwocky-dark-1440p.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#141E16</pcolor>
+    <scolor>#000000</scolor>
+  </wallpaper>
+</wallpapers>

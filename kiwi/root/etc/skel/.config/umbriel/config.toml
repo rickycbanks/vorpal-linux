@@ -9,6 +9,11 @@ prefer_no_csd = true
 border_width = 2
 corner_radius = 10
 
+[colors.border]
+focused = "#E06024FF"
+unfocused = "#4A301EFF"
+outer = "#141E16FF"
+
 [appearance.blur]
 enabled = true
 optimized = true
@@ -34,6 +39,8 @@ default_extent_fraction = 0.5
 "Mod" = "spawn noctalia msg panel-toggle launcher"
 "Mod+E" = { action = "spawn luciole", repeat = false }
 "Mod+B" = { action = "spawn chromium-browser --ozone-platform-hint=auto", repeat = false }
+"Mod+S" = { action = "spawn cosmic-store", repeat = false }
+"Mod+Shift+V" = { action = "spawn kitty --title 'Vorpal Toolbox' vorpal-toolbox", repeat = false }
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
@@ -108,6 +115,11 @@ default_floating_size_px = { width = 1020, height = 900 }
 match.app_id = "^dev.noctalia.UmbrielSharePicker$"
 default_floating = true
 default_floating_size_px = { width = 800, height = 600 }
+
+[[window_rule]]
+match.app_id = "^(org\\.fedoraproject\\.Anaconda|anaconda)$"
+default_floating = true
+default_floating_size_px = { width = 1080, height = 720 }
 
 # Noctalia layer blur rules
 [[layer_rule]]

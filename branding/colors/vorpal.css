@@ -1,0 +1,44 @@
+/* Vorpal Linux Official Brand & UI Color Tokens */
+
+:root {
+  /* Core Brand Palette (60 / 25 / 15 ratio) */
+  --vorpal-tulgey-forest: #1E4620;
+  --vorpal-bark-brown: #4A301E;
+  --vorpal-snicker-snack-orange: #E06024;
+  --vorpal-moss-mint: #728A52;
+  --vorpal-deep-shadow: #141E16;
+  --vorpal-parchment-cream: #F5EFE4;
+
+  /* Default (Dark Mode) Semantic Tokens */
+  --bg-base: #0E1510;
+  --bg-surface: #141E16;
+  --bg-elevated: #1C291E;
+  --border-primary: #4A301E;
+  --border-subtle: #2A3A2D;
+  --fg-primary: #F5EFE4;
+  --fg-secondary: #C5C0B5;
+  --fg-muted: #8A9488;
+  --accent-primary: #728A52;
+  --accent-brand: #1E4620;
+  --accent-action: #E06024;
+  --state-success: #728A52;
+  --state-warning: #E08E24;
+  --state-error: #C94A38;
+}
+
+[data-theme="light"] {
+  --bg-base: #F5EFE4;
+  --bg-surface: #FAF6EE;
+  --bg-elevated: #FFFFFF;
+  --border-primary: #4A301E;
+  --border-subtle: #C9B9A6;
+  --fg-primary: #141E16;
+  --fg-secondary: #4A301E;
+  --fg-muted: #667065;
+  --accent-primary: #1E4620;
+  --accent-brand: #1E4620;
+  --accent-action: #E06024;
+  --state-success: #1E4620;
+  --state-warning: #C46E1B;
+  --state-error: #B5382A;
+}

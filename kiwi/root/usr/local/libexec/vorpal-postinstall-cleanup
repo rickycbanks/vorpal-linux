@@ -1,0 +1,69 @@
+#!/bin/bash
+# Vorpal Linux live-to-installed system cleanup.
+# Safe to run both from Anaconda %post and as a systemd first-boot unit
+# (guarded by ConditionKernelCommandLine=!rd.live.image).
+set -euo pipefail
+
+# Never run inside the live ISO environment.
+if grep -qw 'rd.live.image' /proc/cmdline 2>/dev/null; then
+    exit 0
+fi
+
+MARKER="/var/lib/vorpal/installed-cleanup-done"
+if [[ -f "${MARKER}" ]]; then
+    exit 0
+fi
+
+echo "==> Running Vorpal Linux installed-system cleanup"
+
+# 1. Remove liveuser and passwordless sudoers drop-in
+rm -f /etc/sudoers.d/liveuser
+if id -u liveuser >/dev/null 2>&1; then
+    userdel -r liveuser 2>/dev/null || userdel liveuser 2>/dev/null || true
+fi
+
+# 2. Remove default = "liveuser" from Noctalia Greeter config
+GREETER_CONF="/var/lib/noctalia-greeter/greeter.toml"
+if [[ -f "${GREETER_CONF}" ]]; then
+    sed -i '/^[[:space:]]*default[[:space:]]*=[[:space:]]*"liveuser"[[:space:]]*$/d' "${GREETER_CONF}"
+    if id -u greetd >/dev/null 2>&1; then
+        chown greetd:greetd "${GREETER_CONF}"
+    fi
+    chmod 0644 "${GREETER_CONF}"
+fi
+
+# 3. Replace live banner / MOTD / hostname with installed-system defaults
+cat > /etc/issue << 'EOF'
+Vorpal Linux 0.0.1 (Slithy Toves)
+Kernel \r on an \m (\l)
+EOF
+
+cat > /etc/motd << 'EOF'
+Welcome to Vorpal Linux 0.0.1 (Slithy Toves).
+Run 'vorpal' for updates, fingerprint setup, firewall, and system info.
+EOF
+
+if [[ -f /etc/hostname ]] && [[ "$(tr -d '[:space:]' < /etc/hostname)" == "vorpal-live" ]]; then
+    echo "vorpal" > /etc/hostname
+fi
+
+# 4. Remove live-only sysconfig flag and live desktop installer launcher
+rm -f /etc/sysconfig/livesys
+rm -f /usr/share/applications/vorpal-install.desktop
+
+# 5. Ensure Vorpal os-release symlink survives any package scripts
+if [[ -f /usr/lib/vorpal-os-release ]]; then
+    ln -sf /usr/lib/vorpal-os-release /etc/os-release
+    ln -sf /usr/lib/vorpal-os-release /usr/lib/os-release
+fi
+
+# 6. Restore SELinux contexts on modified files
+if command -v restorecon >/dev/null 2>&1; then
+    restorecon -F /etc/issue /etc/motd /etc/hostname /etc/os-release "${GREETER_CONF}" 2>/dev/null || true
+fi
+
+mkdir -p /var/lib/vorpal
+touch "${MARKER}"
+systemctl disable vorpal-installed-cleanup.service 2>/dev/null || true
+
+echo "==> Vorpal Linux installed-system cleanup complete."

@@ -16,23 +16,51 @@ python3 - "${ROOT_DIR}" << 'PY'
 import pathlib, sys, tomllib
 
 root = pathlib.Path(sys.argv[1])
-toml_files = sorted(root.glob("kiwi/root/**/*.toml"))
+toml_files = sorted([
+    *root.glob("kiwi/root/**/*.toml"),
+    *root.glob("branding/colors/*.toml"),
+])
 if not toml_files:
-    raise SystemExit("No TOML files found under kiwi/root/")
+    raise SystemExit("No TOML files found")
 for path in toml_files:
     with path.open("rb") as f:
         tomllib.load(f)
     print(f"  OK  {path.relative_to(root)}")
 PY
 
+echo "==> Validating JSON files"
+python3 - "${ROOT_DIR}" << 'PY'
+import json, pathlib, sys
+
+root = pathlib.Path(sys.argv[1])
+json_files = sorted([
+    *root.glob("branding/colors/*.json"),
+    *root.glob("kiwi/root/**/*.json"),
+    *root.glob("kiwi/root/**/*.jsonc"),
+])
+for path in json_files:
+    with path.open("r", encoding="utf-8") as f:
+        json.load(f)
+    print(f"  OK  {path.relative_to(root)}")
+PY
+
 echo "==> Validating shell scripts"
-for shfile in "${ROOT_DIR}/kiwi/config.sh" "${ROOT_DIR}"/scripts/*.sh; do
+SH_FILES=(
+    "${ROOT_DIR}/kiwi/config.sh"
+    "${ROOT_DIR}"/scripts/*.sh
+    "${ROOT_DIR}/toolbox/vorpal-toolbox"
+    "${ROOT_DIR}"/toolbox/modules/*.sh
+    "${ROOT_DIR}/kiwi/root/usr/local/libexec/vorpal-flathub-setup"
+    "${ROOT_DIR}/kiwi/root/usr/local/libexec/vorpal-postinstall-cleanup"
+)
+for shfile in "${SH_FILES[@]}"; do
+    [[ -f "${shfile}" ]] || continue
     bash -n "${shfile}"
-    echo "  OK  ${shfile#${ROOT_DIR}/}"
+    echo "  OK  ${shfile#"${ROOT_DIR}/"}"
 done
 
 if command -v shellcheck >/dev/null 2>&1; then
-    shellcheck -S warning "${ROOT_DIR}"/scripts/*.sh
+    shellcheck -S warning "${SH_FILES[@]}"
 fi
 
 echo "==> Validating GitHub Actions workflows"

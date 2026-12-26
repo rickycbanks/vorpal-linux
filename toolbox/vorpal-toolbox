@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Vorpal Toolbox — modular CLI/TUI system utility for Vorpal Linux
+# Entrypoint commands: vorpal / vorpal-toolbox
+set -euo pipefail
+
+TOOLBOX_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+MODULES_DIR="${TOOLBOX_DIR}/modules"
+
+# Brand ANSI helpers
+C_RESET=$'\033[0m'
+C_BOLD=$'\033[1m'
+C_GREEN=$'\033[38;2;114;138;82m'
+C_ORANGE=$'\033[38;2;224;96;36m'
+C_CREAM=$'\033[38;2;245;239;228m'
+C_MUTED=$'\033[38;2;197;192;181m'
+
+export TOOLBOX_DIR C_RESET C_BOLD C_GREEN C_ORANGE C_CREAM C_MUTED
+
+usage() {
+    cat << EOF
+${C_BOLD}${C_GREEN}Vorpal Toolbox${C_RESET} ${C_MUTED}— system utilities for Vorpal Linux${C_RESET}
+
+${C_ORANGE}Usage:${C_RESET}
+  vorpal                 Open interactive menu
+  vorpal <command>       Run a module directly
+
+${C_ORANGE}Commands:${C_RESET}
+  update                 Update RPMs, Flatpaks, and firmware (topgrade)
+  fingerprint            Manage fingerprint reader and enrollment (fprintd)
+  displays               Inspect connected outputs and Umbriel monitor config
+  firewall               View firewalld status and switch zone presets
+  info                   Display OS, security, keyring, and hardware summary
+  help                   Show this help message
+EOF
+}
+
+run_module() {
+    local name="$1"
+    shift || true
+    local script="${MODULES_DIR}/${name}.sh"
+    if [[ ! -x "${script}" ]]; then
+        echo "${C_ORANGE}Unknown command:${C_RESET} ${name}" >&2
+        usage >&2
+        exit 1
+    fi
+    exec "${script}" "$@"
+}
+
+interactive_menu() {
+    while true; do
+        clear 2>/dev/null || true
+        printf '%s%s  Vorpal Toolbox%s\n' "${C_BOLD}" "${C_GREEN}" "${C_RESET}"
+        printf '%s  ─────────────────────────────────────────%s\n' "${C_MUTED}" "${C_RESET}"
+        printf '  %s1)%s System update      %s(topgrade / dnf5 / flatpak)%s\n' "${C_ORANGE}" "${C_RESET}" "${C_MUTED}" "${C_RESET}"
+        printf '  %s2)%s Fingerprint setup  %s(fprintd + PAM status)%s\n' "${C_ORANGE}" "${C_RESET}" "${C_MUTED}" "${C_RESET}"
+        printf '  %s3)%s Displays           %s(outputs + Umbriel config)%s\n' "${C_ORANGE}" "${C_RESET}" "${C_MUTED}" "${C_RESET}"
+        printf '  %s4)%s Firewall           %s(firewalld zone & rules)%s\n' "${C_ORANGE}" "${C_RESET}" "${C_MUTED}" "${C_RESET}"
+        printf '  %s5)%s System info        %s(fastfetch + security status)%s\n' "${C_ORANGE}" "${C_RESET}" "${C_MUTED}" "${C_RESET}"
+        printf '  %sq)%s Quit\n\n' "${C_ORANGE}" "${C_RESET}"
+        read -rp "  Select option: " choice || exit 0
+        echo
+        case "${choice}" in
+            1) "${MODULES_DIR}/update.sh" || true ;;
+            2) "${MODULES_DIR}/fingerprint.sh" || true ;;
+            3) "${MODULES_DIR}/displays.sh" || true ;;
+            4) "${MODULES_DIR}/firewall.sh" || true ;;
+            5) "${MODULES_DIR}/info.sh" || true ;;
+            q|Q) exit 0 ;;
+            *) printf '%sInvalid choice.%s\n' "${C_ORANGE}" "${C_RESET}" ;;
+        esac
+        echo
+        read -rp "  Press Enter to return to menu..." _ || exit 0
+    done
+}
+
+cmd="${1:-menu}"
+shift || true
+
+case "${cmd}" in
+    menu|"") interactive_menu ;;
+    update|fingerprint|displays|firewall|info) run_module "${cmd}" "$@" ;;
+    help|-h|--help) usage ;;
+    *)
+        echo "${C_ORANGE}Unknown command:${C_RESET} ${cmd}" >&2
+        usage >&2
+        exit 1
+        ;;
+esac

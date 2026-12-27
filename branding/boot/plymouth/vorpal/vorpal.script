@@ -20,7 +20,7 @@ watermark.sprite.SetX(screen_width / 2 - watermark.image.GetWidth() / 2);
 watermark.sprite.SetY(screen_height - watermark.image.GetHeight() - 56);
 watermark.sprite.SetZ(10);
 
-release_label.image = Image.Text("Slithy Toves 0.0.1", 0.77, 0.75, 0.71);
+release_label.image = Image.Text("Slithy Toves 0.0.2", 0.77, 0.75, 0.71);
 release_label.sprite = Sprite(release_label.image);
 release_label.sprite.SetX(screen_width / 2 - release_label.image.GetWidth() / 2);
 release_label.sprite.SetY(screen_height - 46);

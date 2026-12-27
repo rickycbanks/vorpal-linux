@@ -1,6 +1,6 @@
 #%PAM-1.0
 # Vorpal Linux Polkit PAM configuration (used with Noctalia's native polkit_agent = true)
-auth       sufficient   pam_fprintd.so max-tries=2 timeout=5
+-auth      sufficient   pam_fprintd.so max-tries=2 timeout=5
 auth       include      system-auth
 account    include      system-auth
 password   include      system-auth

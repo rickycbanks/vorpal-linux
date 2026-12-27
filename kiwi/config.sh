@@ -187,7 +187,6 @@ if command -v restorecon >/dev/null 2>&1; then
 		/etc/skel \
 		/etc/sudoers.d/liveuser \
 		/etc/sysctl.d \
-		/etc/sysconfig/livesys \
 		/etc/systemd \
 		/usr/local/bin \
 		/usr/local/lib/vorpal-toolbox \

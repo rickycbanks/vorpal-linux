@@ -1,20 +1,22 @@
-# GRUB2 template for Vorpal Linux 0.0.1 (Slithy Toves) Live ISO
+# GRUB2 template for Vorpal Linux 0.0.2 (Slithy Toves) Live ISO
 
 set default="0"
 
-if [ "$$grub_platform" == "efi" ]; then
-	function load_video {
+function load_video {
+	if [ "$$grub_platform" = "efi" ]; then
 		insmod efi_gop
 		insmod efi_uga
 		insmod video_bochs
 		insmod video_cirrus
 		insmod all_video
-	}
+	else
+		insmod all_video
+	fi
+}
+
+if [ "$$grub_platform" = "efi" ]; then
 	set basicgfx="nomodeset"
 else
-	function load_video {
-		insmod all_video
-	}
 	set basicgfx="nomodeset vga=791"
 fi
 
@@ -32,16 +34,16 @@ set timeout_style=${boot_timeout_style}
 
 search ${search_params}
 
-menuentry "Start Vorpal Linux 0.0.1 (Slithy Toves)" --class vorpal --class fedora --class gnu-linux --class gnu --class os {
+menuentry "Start Vorpal Linux 0.0.2 (Slithy Toves)" --class vorpal --class fedora --class gnu-linux --class gnu --class os {
 	linux ($$root)${bootpath}/${kernel_file} ${boot_options}
 	initrd ($$root)${bootpath}/${initrd_file}
 }
-menuentry "Test this media & start Vorpal Linux 0.0.1" --class vorpal --class fedora --class gnu-linux --class gnu --class os {
+menuentry "Test this media & start Vorpal Linux 0.0.2" --class vorpal --class fedora --class gnu-linux --class gnu --class os {
 	linux ($$root)${bootpath}/${kernel_file} ${boot_options} rd.live.check
 	initrd ($$root)${bootpath}/${initrd_file}
 }
 submenu "Troubleshooting -->" {
-	menuentry "Start Vorpal Linux 0.0.1 in basic graphics mode" --class vorpal --class fedora --class gnu-linux --class gnu --class os {
+	menuentry "Start Vorpal Linux 0.0.2 in basic graphics mode" --class vorpal --class fedora --class gnu-linux --class gnu --class os {
 		linux ($$root)${bootpath}/${kernel_file} ${boot_options} $${basicgfx}
 		initrd ($$root)${bootpath}/${initrd_file}
 	}

@@ -34,12 +34,12 @@ fi
 
 # 3. Replace live banner / MOTD / hostname with installed-system defaults
 cat > /etc/issue << 'EOF'
-Vorpal Linux 0.0.1 (Slithy Toves)
+Vorpal Linux 0.0.2 (Slithy Toves)
 Kernel \r on an \m (\l)
 EOF
 
 cat > /etc/motd << 'EOF'
-Welcome to Vorpal Linux 0.0.1 (Slithy Toves).
+Welcome to Vorpal Linux 0.0.2 (Slithy Toves).
 Run 'vorpal' for updates, fingerprint setup, firewall, and system info.
 EOF
 
@@ -47,8 +47,7 @@ if [[ -f /etc/hostname ]] && [[ "$(tr -d '[:space:]' < /etc/hostname)" == "vorpa
     echo "vorpal" > /etc/hostname
 fi
 
-# 4. Remove live-only sysconfig flag and live desktop installer launcher
-rm -f /etc/sysconfig/livesys
+# 4. Remove live desktop installer launcher
 rm -f /usr/share/applications/vorpal-install.desktop
 
 # 5. Ensure Vorpal os-release symlink survives any package scripts

@@ -4,7 +4,7 @@
 
 A traditional mutable (`dnf5`), Fedora 45-based Wayland Linux distribution built around the [noctalia.dev](https://noctalia.dev) stack.
 
-**Current Target:** Alpha 1 — **`0.0.1` (*Slithy Toves*)**
+**Current Release:** **`0.0.2` (*Slithy Toves*)** (Alpha)
 
 ## Core Stack
 

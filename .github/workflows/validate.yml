@@ -30,7 +30,7 @@ jobs:
             -v "${{ github.workspace }}:/workspace:ro" \
             registry.fedoraproject.org/fedora:45 \
             bash -euo pipefail -c '
-              dnf5 install -y --setopt=install_weak_deps=False kiwi-cli python3
+              dnf5 install -y --setopt=install_weak_deps=False kiwi-cli python3 grub2-tools-minimal
               dnf5 --repofrompath=terra,https://repos.fyralabs.com/terra45 \
                 --setopt=terra.gpgcheck=0 \
                 install -y --setopt=install_weak_deps=False \
@@ -38,6 +38,27 @@ jobs:
               dnf5 install -y --setopt=install_weak_deps=False \
                 "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-45.noarch.rpm" \
                 "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-45.noarch.rpm"
+
+              echo "==> Validating rendered GRUB2 ISO template with grub2-script-check"
+              python3 - /workspace/kiwi/grub-x86.cfg.iso-template << "GRUBPY" | grub2-script-check
+          import sys
+          from string import Template
+
+          with open(sys.argv[1]) as f:
+              t = Template(f.read())
+          print(t.substitute({
+              "terminal_output": "console",
+              "boot_timeout": "5",
+              "boot_timeout_style": "menu",
+              "search_params": "--file --set=root /boot/0x12345678",
+              "bootpath": "/boot/x86_64/loader",
+              "kernel_file": "linux",
+              "initrd_file": "initrd",
+              "boot_options": "rhgb quiet root=live:CDLABEL=Vorpal-Live-0.0.2-x86_64 rd.live.image",
+              "title": "Vorpal Linux",
+          }))
+          GRUBPY
+              echo "GRUB2 template validated OK"
 
               echo "==> Validating kiwi/config.xml with Fedora 45 kiwi-cli"
               python3 -c "from kiwi.xml_description import XMLDescription; d = XMLDescription(\"/workspace/kiwi/config.xml\"); d.load(); print(\"KIWI XML validated OK\")"

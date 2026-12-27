@@ -146,7 +146,7 @@ jobs:
 
           NOTES_FILE="$(mktemp)"
           cat > "${NOTES_FILE}" << EOF
-          ## Vorpal Linux 0.0.1 — *Slithy Toves* (${TAG})
+          ## Vorpal Linux ${TAG#v} — *Slithy Toves* (${TAG})
 
           Traditional mutable (\`dnf5\`) **Fedora 45** (\`x86_64\`) distribution built around the **Noctalia** Wayland stack.
 

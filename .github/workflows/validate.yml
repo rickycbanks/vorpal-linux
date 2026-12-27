@@ -63,6 +63,19 @@ jobs:
           found = set(out.splitlines())
           missing = [p for p in pkgs if p not in found]
           if missing:
+              still_missing = []
+              for p in missing:
+                  prov = subprocess.check_output([
+                      "dnf5", "repoquery", "--quiet",
+                      "--arch=x86_64", "--arch=noarch",
+                      "--whatprovides", p,
+                  ], text=True).strip()
+                  if prov:
+                      print(f"Resolved virtual provide: {p}")
+                  else:
+                      still_missing.append(p)
+              missing = still_missing
+          if missing:
               print("UNRESOLVED PACKAGES:", missing, file=sys.stderr)
               raise SystemExit(1)
           print(f"All {len(pkgs)} packages resolved successfully.")

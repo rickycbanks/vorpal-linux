@@ -8,6 +8,7 @@ set -euxo pipefail
 test -f /.kconfig && . /.kconfig
 test -f /.profile && . /.profile
 
+# shellcheck disable=SC2154
 echo "Configure image: [${kiwi_iname}]-[${kiwi_profiles}]..."
 
 #======================================
